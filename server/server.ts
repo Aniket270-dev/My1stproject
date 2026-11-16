@@ -18,7 +18,7 @@ const corsOptions = {
 app.use(cors(corsOptions))
 app.post('/api/stripe', express.raw({type: 'application/json'}), stripeWebhook)
 // app.use(express.json());
-app.all('/api/auth/{*any}', toNodeHandler(auth));
+app.all('/api/auth/*splat', toNodeHandler(auth));
 app.use(express.json({limit: '50mb'}))
 
 app.get('/', (req: Request, res: Response) => {

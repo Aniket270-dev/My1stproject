@@ -27,7 +27,7 @@ async function generateWebsiteContent(projectId: string, userId: string, initial
     try {
         // Enhance user prompt
         const promptEnhancerResponse = await client.chat.completions.create({ 
-            model: 'tencent/hy3:free',
+            model: process.env.AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free',
             messages: [
                 {
                     role: 'system',
@@ -66,7 +66,7 @@ async function generateWebsiteContent(projectId: string, userId: string, initial
 
         // Generate website code
         const codeGenerationResponse = await client.chat.completions.create({
-            model: 'tencent/hy3:free',
+            model: process.env.AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free',
             messages: [
                 {
                     role: 'system',

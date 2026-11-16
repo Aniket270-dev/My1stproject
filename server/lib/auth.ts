@@ -12,8 +12,15 @@ export const auth = betterAuth({
     emailAndPassword: { 
     enabled: true, 
   },
-  user:{
-    deleteUser: {enabled: true}
+  user: {
+    deleteUser: {
+      enabled: true,
+      beforeDelete: async (user) => {
+        await prisma.websiteProject.deleteMany({
+          where: { userId: user.id }
+        });
+      }
+    }
   },
   trustedOrigins,
   baseURL: process.env.BETTER_AUTH_URL!,

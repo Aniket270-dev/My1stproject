@@ -47,7 +47,7 @@ export const makeRevison = async (req: Request, res: Response) => {
 
 // Enhance user prompt
 const promptEnhancerResponse = await client.chat.completions.create({
-            model:'tencent/hy3:free',
+            model: process.env.AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free',
             messages:[
                 {
                 role: 'system',
@@ -87,7 +87,7 @@ Return ONLY the enhanced request, nothing else. Keep it concise (1-2 sentences).
 
     // Generate website code 
         const codeGenerationResponse = await client.chat.completions.create({
-            model:'tencent/hy3:free',
+            model: process.env.AI_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free',
             messages: [
                 {
                     role: 'system',
