@@ -1,6 +1,6 @@
 import {Request,Response} from 'express'
-import prisma from '../lib/prisma';
-import client from '../configs/openai';
+import prisma from '../lib/prisma.js';
+import client from '../configs/openai.js';
 import Stripe from 'stripe';
 
 // Get User Credits
@@ -236,7 +236,7 @@ export const getUserProject = async (req: Request, res: Response) => {
         if (!userId) {
             return res.status(401).json({ message: 'Unauthorised' })
         }
-        const { projectId } = req.params;
+        const { projectId } = req.params as { projectId: string };
         const project = await prisma.websiteProject.findUnique({
             where: { id: projectId, userId },
             include: {
@@ -281,7 +281,7 @@ export const togglePublish = async (req: Request, res: Response) => {
         if (!userId) {
             return res.status(401).json({ message: 'Unauthorised' })
         }
-        const { projectId } = req.params;
+        const { projectId } = req.params as { projectId: string };
         const project = await prisma.websiteProject.findUnique({
             where: { id: projectId, userId }
         })
