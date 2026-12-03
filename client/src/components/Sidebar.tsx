@@ -3,6 +3,7 @@ import type { Message, Project, Version } from '../types';
 import { BotIcon, EyeIcon, Loader2Icon, SendIcon, UserIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '@/configs/axios';
+import { getErrorMessage } from '@/lib/error';
 import { toast } from 'sonner';
 
 interface SidebarProps {
@@ -19,9 +20,9 @@ const Sidebar = ({isMenuOpen, project, setProject, isGenerating, setIsGenerating
     const fetchProject = async () => {
       try {
         const {data} = await api.get(`/api/user/project/${project.id}`)
-        setIsGenerating(data.project)
-      } catch (error: any) {
-        toast.error(error?.response?.data?.message || error.message);
+        setProject(data.project)
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error));
         console.log(error);
       }
     }
@@ -36,9 +37,9 @@ const Sidebar = ({isMenuOpen, project, setProject, isGenerating, setIsGenerating
         toast.success(data.message)
         setProject(data2.project)
         setIsGenerating(false)
-      } catch (error: any) {
+      } catch (error: unknown) {
         setIsGenerating(false)
-        toast.error(error?.response?.data?.message || error.message);
+        toast.error(getErrorMessage(error));
       }
     }
 
@@ -56,9 +57,9 @@ const Sidebar = ({isMenuOpen, project, setProject, isGenerating, setIsGenerating
       setInput('')
       clearInterval(interval)
       setIsGenerating(false);
-     } catch (error: any) {
+     } catch (error: unknown) {
       setIsGenerating(false);
-      toast.error(error?.response?.data?.message || error.message);
+      toast.error(getErrorMessage(error));
       console.log(error);
       clearInterval(interval)
 

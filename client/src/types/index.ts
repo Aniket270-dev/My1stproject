@@ -9,9 +9,29 @@ export interface User {
 
 export interface Message {
     id: string;
-    role: any;
+    role: 'user' | 'assistant';
     content: string;
     timestamp: string;
+}
+
+export interface SelectedElement {
+    tagName: string;
+    className: string;
+    text: string;
+    styles: {
+        padding: string;
+        margin: string;
+        backgroundColor: string;
+        color: string;
+        fontSize: string;
+    };
+}
+
+export interface ElementUpdates {
+    text?: string;
+    className?: string;
+    style?: Partial<SelectedElement['styles']>;
+    [key: string]: string | Partial<SelectedElement['styles']> | undefined;
 }
 
 export interface Version {

@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import type { Project } from '../types';
+import type { ElementUpdates, Project, SelectedElement } from '../types';
 import { iframeScript } from '../assets/assets';
 import EditorPanel from './EditorPanel';
 import LoaderSteps from './LoaderSteps';
@@ -18,8 +18,8 @@ export interface ProjectPreviewRef {
 }
 
 export const ProjectPreview = forwardRef<ProjectPreviewRef, ProjectPreviewProps>(({project, isGenerating, device = 'desktop', showEditorPanel = true},ref) => {
-    const iframeRef = useRef<HTMLFrameElement>(null)
-    const [selectedElement, setSelectedElement] = useState<any>(null)
+    const iframeRef = useRef<HTMLIFrameElement>(null)
+    const [selectedElement, setSelectedElement] = useState<SelectedElement | null>(null)
 
     useEffect(()=>{
       const handleMessage = (event: MessageEvent)=>{
@@ -34,7 +34,7 @@ export const ProjectPreview = forwardRef<ProjectPreviewRef, ProjectPreviewProps>
     },[])
 
 
-     const handleUpdate =(updates: any)=>{
+     const handleUpdate =(updates: ElementUpdates)=>{
      if(iframeRef.current?.contentWindow){
       iframeRef.current.contentWindow.postMessage({
         type: 'UPDATE_ELEMENT',
@@ -90,7 +90,7 @@ export const ProjectPreview = forwardRef<ProjectPreviewRef, ProjectPreviewProps>
     {project.current_code ? (
         <>
           <iframe
-          ref ={iframeRef as any}
+          ref={iframeRef}
           srcDoc={injectPreview(project.current_code)}
           className={`h-full max-sm:w-full ${resolutions[device]} mx-auto transition-all`}
             />

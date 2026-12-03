@@ -4,6 +4,7 @@ import { Loader2Icon } from 'lucide-react';
 import type { Project } from '../types';
 import { ProjectPreview } from '../components/ProjectPreview';
 import api from '@/configs/axios';
+import { getErrorMessage } from '@/lib/error';
 import { toast } from 'sonner';
 
 const View = () => {
@@ -11,20 +12,25 @@ const View = () => {
   const [code, setCode] = useState('')
   const [loading, setLoading] = useState(true)
 
-  const fetchCode = async () => {
-    try {
-      const {data} = await api.get(`/api/project/published/${projectId}`);
-      setCode(data.code)
-      setLoading(false)
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || error.message)
-      console.log(error);
-    }
-  }
-  
   useEffect(()=>{
-    fetchCode()
-  },[])
+    let cancelled = false;
+    const fetchCode = async () => {
+      try {
+        const {data} = await api.get(`/api/project/published/${projectId}`);
+        if (!cancelled) {
+          setCode(data.code)
+          setLoading(false)
+        }
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error))
+        console.log(error);
+      }
+    }
+    void fetchCode()
+    return () => {
+      cancelled = true;
+    }
+  },[projectId])
 
   if(loading){
     return (

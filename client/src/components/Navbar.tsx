@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { authClient } from '@/lib/auth-client';
 import {UserButton } from '@daveyplate/better-auth-ui'
 import api from '@/configs/axios';
+import { getErrorMessage } from '@/lib/error';
 import { toast } from 'sonner';
 
 const Navbar = () => {
@@ -12,19 +13,23 @@ const Navbar = () => {
     const {data: session} = authClient.useSession()
     const [credits, setCredits] = useState(0)
 
-    const getCredits = async () => {
-      try {
-        const {data} = await api.get('/api/user/credits');
-        setCredits(data.credits)
-      } catch (error: any) {
-        toast.error(error?.response?.data?.message || error.message)
-        console.log(error);
-      }
-    }
-
     useEffect(()=>{
-      if (session?.user) {
-        getCredits()
+      if (!session?.user) return;
+      let cancelled = false;
+      const getCredits = async () => {
+        try {
+          const {data} = await api.get('/api/user/credits');
+          if (!cancelled) {
+            setCredits(data.credits);
+          }
+        } catch (error: unknown) {
+          toast.error(getErrorMessage(error))
+          console.log(error);
+        }
+      }
+      void getCredits()
+      return () => {
+        cancelled = true;
       }
     },[session?.user])
 

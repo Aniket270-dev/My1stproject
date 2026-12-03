@@ -4,6 +4,7 @@ import { Loader2Icon, PlusIcon, TrashIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Footer from "../components/Footer";
 import api from "@/configs/axios";
+import { getErrorMessage } from "@/lib/error";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
@@ -18,9 +19,9 @@ const MyProjects = () => {
       const {data} = await api.get(`/api/user/projects`)
       setProjects(data.projects)
       setLoading(false)
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.log(error);
-      toast.error(error?.response?.data?.message || error.message)
+      toast.error(getErrorMessage(error))
     }
   };
   const deleteProject = async (projectId:string) =>{
@@ -30,22 +31,37 @@ const MyProjects = () => {
       const {data} = await api.delete(`/api/project/${projectId}`)
       toast.success(data.message);
       fetchProjects();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.log(error);
-      toast.error(error?.response?.data?.message || error.message)
+      toast.error(getErrorMessage(error))
     }
       }
 
   useEffect(() => {
-    if (session?.user && !isPending) {
-      fetchProjects();
-    }
-    else if (!isPending && !session?.user){
+    if (isPending) return;
+    if (!session?.user) {
       navigate('/');
       toast('Please login to view your projects')
+      return;
     }
-    
-  }, [session?.user]);
+    let cancelled = false;
+    const loadProjects = async () => {
+      try {
+        const {data} = await api.get(`/api/user/projects`)
+        if (!cancelled) {
+          setProjects(data.projects)
+          setLoading(false)
+        }
+      } catch (error: unknown) {
+        console.log(error);
+        toast.error(getErrorMessage(error))
+      }
+    };
+    void loadProjects();
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.user, isPending, navigate]);
 
   return (
     <>

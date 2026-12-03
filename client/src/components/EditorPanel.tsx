@@ -1,29 +1,22 @@
 import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import type { ElementUpdates, SelectedElement } from '../types'
 
 interface EditorPanelProps {
-    selectedElement:{
-        tagName: string;
-        className: string;
-        text: string;
-
-        styles:{
-            padding: string;
-            margin: string;
-            backgroundColor: string;
-            color: string;
-            fontSize:string;
-        };
-    }  | null;
-    onUpdate: (updates: any)=> void;
-    onClose: ()=> void;
+    selectedElement: SelectedElement | null;
+    onUpdate: (updates: ElementUpdates) => void;
+    onClose: () => void;
 }
 
 const EditorPanel = ({selectedElement, onUpdate, onClose}: EditorPanelProps) => {
     const [values, setValues] = useState(selectedElement)
-useEffect(()=>{
-     setValues(selectedElement)
-    },[selectedElement])
+    const [prevSelectedElement, setPrevSelectedElement] = useState(selectedElement)
+
+    if (selectedElement !== prevSelectedElement) {
+        setPrevSelectedElement(selectedElement)
+        setValues(selectedElement)
+    }
+
     if(!selectedElement || !values) return null;
 
     const handleChange =(field:string, value:string)=> {

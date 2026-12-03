@@ -3,6 +3,7 @@ import { authClient } from '@/lib/auth-client';
 import { Loader2Icon } from 'lucide-react';
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom';
+import { getErrorMessage } from '@/lib/error';
 import { toast } from 'sonner';
 
 const Home = () => {
@@ -27,9 +28,9 @@ try {
       setLoading(false);
       navigate(`/projects/${data.projectId}`)
     } 
-    catch (error: any) {
+    catch (error: unknown) {
       setLoading(false);
-      toast.error(error?.response?.data?.message || error.message);
+      toast.error(getErrorMessage(error));
       console.log(error);
     }
   

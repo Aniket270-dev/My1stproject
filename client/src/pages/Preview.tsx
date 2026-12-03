@@ -4,6 +4,7 @@ import { Loader2Icon } from "lucide-react";
 import type { Project, Version } from "../types";
 import { ProjectPreview } from "../components/ProjectPreview";
 import api from "@/configs/axios";
+import { getErrorMessage } from "@/lib/error";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
@@ -17,30 +18,34 @@ const Preview = () => {
 
   console.log("projectId:", projectId);
 
-const fetchCode = async () => {
-   try {
-    const {data} = await api.get(`/api/project/preview/${projectId}`)
-    setCode(data.project.current_code);
-    if(versionId){
-      data.project.versions.forEach((version: Version)=>{
-        if (version.id === versionId) {
-          setCode(version.code)
-        }
-      })
-    }
-    setLoading(false);
-   } catch (error: any) {
-    toast.error(error?.response?.data?.message || error.message);
-    console.log(error);
-   }
-  }
-  
   useEffect(()=>{
-    if (!isPending && session?.user) {
-      fetchCode()
+    if (isPending || !session?.user) return;
+    let cancelled = false;
+    const fetchCode = async () => {
+      try {
+        const {data} = await api.get(`/api/project/preview/${projectId}`)
+        let selectedCode = data.project.current_code;
+        if(versionId){
+          data.project.versions.forEach((version: Version)=>{
+            if (version.id === versionId) {
+              selectedCode = version.code
+            }
+          })
+        }
+        if (!cancelled) {
+          setCode(selectedCode);
+          setLoading(false);
+        }
+      } catch (error: unknown) {
+        toast.error(getErrorMessage(error));
+        console.log(error);
+      }
     }
-
-  },[session?.user])
+    void fetchCode()
+    return () => {
+      cancelled = true;
+    }
+  },[session?.user, isPending, projectId, versionId])
 
   if(loading){
     return (
